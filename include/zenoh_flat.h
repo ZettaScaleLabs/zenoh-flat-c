@@ -374,6 +374,20 @@ bool z_liveliness_undeclare_token(z_liveliness_token_t *token, char **e);
 
 z_session_t *z_open(z_config_t *config, char **e);
 
+bool z_parameters_contains_key(const char *s, const char *k);
+
+char *z_parameters_extend(const char *s, const char *other);
+
+char *z_parameters_get(const char *s, const char *k);
+
+char *z_parameters_insert(const char *s, const char *k, const char *v);
+
+bool z_parameters_is_well_formed(const char *s);
+
+char *z_parameters_remove(const char *s, const char *k);
+
+char **z_parameters_values(const char *s, const char *k, uintptr_t *len);
+
 bool z_publisher_delete(const z_publisher_t *publisher, z_zbytes_t *attachment, char **e);
 
 void z_publisher_drop(z_publisher_t *this_);
@@ -514,6 +528,7 @@ z_keyexpr_t *z_session_declare_keyexpr(const z_session_t *session, const char *k
 
 z_publisher_t *z_session_declare_publisher(const z_session_t *session,
                                            z_keyexpr_t *key_expr,
+                                           const z_encoding_t *encoding,
                                            const z_congestion_control_t *congestion_control,
                                            const z_priority_t *priority,
                                            const bool *express,

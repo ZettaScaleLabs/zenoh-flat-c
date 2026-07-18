@@ -547,6 +547,24 @@ fn generate_flat_bindings() -> PathBuf {
         .base_name("session_zid")
         .panic();
 
+    // Selector-parameters processing: plain-string operations mirroring
+    // `zenoh::query::Parameters` (the translatable form of the Cow<str>-backed
+    // struct). `&str` inputs are null-checked borrows with no `Result`
+    // channel, so `.panic()`. `String` results are malloc'd `char*` freed via
+    // `z_free`; the `Vec<String>` result via `z_free_array`; `Option<String>`
+    // encodes `None` as NULL.
+    for function in [
+        pq!(parameters_get),           // Option<String>
+        pq!(parameters_values),        // Vec<String>
+        pq!(parameters_contains_key),  // bool
+        pq!(parameters_insert),        // String
+        pq!(parameters_remove),        // String
+        pq!(parameters_extend),        // String
+        pq!(parameters_is_well_formed), // bool
+    ] {
+        cbindgen = cbindgen.function(function).panic();
+    }
+
     // Logger helpers. The function mangler adds the `z_` prefix (these are the
     // only declared functions not already `z_*`).
     cbindgen = cbindgen
@@ -556,11 +574,13 @@ fn generate_flat_bindings() -> PathBuf {
         .function(pq!(init_zenoh_logs_from_env_or))
         .panic();
 
-    let mut registry =
+    let registry =
         prebindgen::core::Registry::from_items(source.items_all()).expect("scan prebindgen items");
 
     let bindings_file = registry
-        .write_rust(&cbindgen, "zenoh_flat.rs")
+        .resolve(cbindgen)
+        .expect("resolve registry")
+        .write_rust("zenoh_flat.rs")
         .expect("write generated bindings");
 
     // Inject the inline-by-value opaque counterpart `z_zbytes_t` (same size/align

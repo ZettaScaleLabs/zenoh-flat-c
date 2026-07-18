@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "prebindgen"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "if_rust_version",
  "itertools",
@@ -2063,7 +2063,7 @@ dependencies = [
 
 [[package]]
 name = "prebindgen-opaque-types"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "anyhow",
  "object",
@@ -2075,7 +2075,7 @@ dependencies = [
 
 [[package]]
 name = "prebindgen-proc-macro"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "prebindgen",
  "proc-macro2",
@@ -2088,7 +2088,7 @@ dependencies = [
 
 [[package]]
 name = "prebindgen-project-root"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "project-root",
  "quote",
