@@ -1788,6 +1788,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "opaque-types"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f155218a1c1a0bae2c68fcce76d318b1c3d24337a342e4876bcc2f36a256caeb"
+dependencies = [
+ "anyhow",
+ "get-cargo-lock",
+ "object",
+ "quote",
+ "syn 2.0.117",
+ "toml",
+]
+
+[[package]]
 name = "openssl-probe"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2061,18 +2075,6 @@ dependencies = [
  "roxygen",
  "serde",
  "serde_json",
- "syn 2.0.117",
- "toml",
-]
-
-[[package]]
-name = "prebindgen-opaque-types"
-version = "0.5.0"
-dependencies = [
- "anyhow",
- "get-cargo-lock",
- "object",
- "quote",
  "syn 2.0.117",
  "toml",
 ]
@@ -4426,8 +4428,8 @@ version = "1.9.0"
 dependencies = [
  "cbindgen",
  "konst 0.3.17",
+ "opaque-types",
  "prebindgen",
- "prebindgen-opaque-types",
  "syn 2.0.117",
  "zenoh-flat",
 ]
