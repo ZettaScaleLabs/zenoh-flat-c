@@ -554,12 +554,12 @@ fn generate_flat_bindings() -> PathBuf {
     // `z_free`; the `Vec<String>` result via `z_free_array`; `Option<String>`
     // encodes `None` as NULL.
     for function in [
-        pq!(parameters_get),           // Option<String>
-        pq!(parameters_values),        // Vec<String>
-        pq!(parameters_contains_key),  // bool
-        pq!(parameters_insert),        // String
-        pq!(parameters_remove),        // String
-        pq!(parameters_extend),        // String
+        pq!(parameters_get),            // Option<String>
+        pq!(parameters_values),         // Vec<String>
+        pq!(parameters_contains_key),   // bool
+        pq!(parameters_insert),         // String
+        pq!(parameters_remove),         // String
+        pq!(parameters_extend),         // String
         pq!(parameters_is_well_formed), // bool
     ] {
         cbindgen = cbindgen.function(function).panic();

@@ -938,6 +938,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "get-cargo-lock"
+version = "0.1.0"
+
+[[package]]
 name = "getrandom"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2066,8 +2070,8 @@ name = "prebindgen-opaque-types"
 version = "0.5.0"
 dependencies = [
  "anyhow",
+ "get-cargo-lock",
  "object",
- "prebindgen-project-root",
  "quote",
  "syn 2.0.117",
  "toml",
@@ -2084,14 +2088,6 @@ dependencies = [
  "serde",
  "serde_json",
  "syn 2.0.117",
-]
-
-[[package]]
-name = "prebindgen-project-root"
-version = "0.5.0"
-dependencies = [
- "project-root",
- "quote",
 ]
 
 [[package]]
@@ -2121,12 +2117,6 @@ checksum = "8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934"
 dependencies = [
  "unicode-ident",
 ]
-
-[[package]]
-name = "project-root"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8bccbff07d5ed689c4087d20d7307a52ab6141edeedf487c3876a55b86cf63df"
 
 [[package]]
 name = "prometheus-client"
