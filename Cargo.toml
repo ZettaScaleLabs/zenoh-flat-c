@@ -67,11 +67,7 @@ opt-level = 3
 panic = "abort"
 
 [workspace]
-members = [".", "prebindgen-project-root"]
-
-[patch]
+members = [".", "get-cargo-lock"]
 
 [patch.crates-io]
-
-[patch.crates-io.prebindgen-project-root]
-path = "prebindgen-project-root"
+get-cargo-lock = { path = "get-cargo-lock" }

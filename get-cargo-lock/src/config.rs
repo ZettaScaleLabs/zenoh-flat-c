@@ -1,0 +1,1 @@
+pub const BLOCKING_FILE: &str = "GET_CARGO_LOCK_DISABLED";
