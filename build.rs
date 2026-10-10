@@ -547,6 +547,24 @@ fn generate_flat_bindings() -> PathBuf {
         .base_name("session_zid")
         .panic();
 
+    // Selector-parameters processing: plain-string operations mirroring
+    // `zenoh::query::Parameters` (the translatable form of the Cow<str>-backed
+    // struct). `&str` inputs are null-checked borrows with no `Result`
+    // channel, so `.panic()`. `String` results are malloc'd `char*` freed via
+    // `z_free`; the `Vec<String>` result via `z_free_array`; `Option<String>`
+    // encodes `None` as NULL.
+    for function in [
+        pq!(parameters_get),            // Option<String>
+        pq!(parameters_values),         // Vec<String>
+        pq!(parameters_contains_key),   // bool
+        pq!(parameters_insert),         // String
+        pq!(parameters_remove),         // String
+        pq!(parameters_extend),         // String
+        pq!(parameters_is_well_formed), // bool
+    ] {
+        cbindgen = cbindgen.function(function).panic();
+    }
+
     // Logger helpers. The function mangler adds the `z_` prefix (these are the
     // only declared functions not already `z_*`).
     cbindgen = cbindgen
@@ -556,11 +574,13 @@ fn generate_flat_bindings() -> PathBuf {
         .function(pq!(init_zenoh_logs_from_env_or))
         .panic();
 
-    let mut registry =
+    let registry =
         prebindgen::core::Registry::from_items(source.items_all()).expect("scan prebindgen items");
 
     let bindings_file = registry
-        .write_rust(&cbindgen, "zenoh_flat.rs")
+        .resolve(cbindgen)
+        .expect("resolve registry")
+        .write_rust("zenoh_flat.rs")
         .expect("write generated bindings");
 
     // Inject the inline-by-value opaque counterpart `z_zbytes_t` (same size/align
@@ -568,7 +588,7 @@ fn generate_flat_bindings() -> PathBuf {
     // cdylib AND seen by cbindgen (which parses this file). Its `Gravestone` impl
     // is hand-written in `src/gravestone.rs` (type-specific empty-state knowledge).
     //
-    // The size/alignment are always obtained from a `prebindgen-opaque-types`
+    // The size/alignment are always obtained from an `opaque-types`
     // probe crate built for `$TARGET` (never from `size_of` in this build script).
     // The probe compiles a *normal* dependency on `zenoh-flat` with the cdylib's
     // exact `FEATURES`, so its layout matches the cdylib's regardless of (a)
@@ -576,8 +596,16 @@ fn generate_flat_bindings() -> PathBuf {
     // deps and build-deps. The source crate locates itself via its
     // prebindgen-exported `MANIFEST_DIR`; the size/align asserts cbindgen emits
     // guard it fail-closed regardless.
-    let opaque = prebindgen_opaque_types::OpaqueTypes::new(zenoh_flat::MANIFEST_DIR)
-        .features(zenoh_flat::FEATURES)
+    let opaque_file = bindings_file.with_file_name("opaque_types.rs");
+    let features = zenoh_flat::FEATURES.split_whitespace().map(|qualified| {
+        qualified
+            .rsplit_once('/')
+            .expect("zenoh-flat feature must be package-qualified")
+            .1
+    });
+    opaque_types::OpaqueTypes::new(zenoh_flat::MANIFEST_DIR)
+        .features(features)
+        .default_features(false)
         .add(pq!(zenoh_flat::ZBytes), pq!(z_zbytes_t))
         .add(pq!(zenoh_flat::Sample), pq!(z_sample_t))
         .add(pq!(zenoh_flat::Reply), pq!(z_reply_t))
@@ -587,8 +615,9 @@ fn generate_flat_bindings() -> PathBuf {
         .add(pq!(zenoh_flat::Timestamp), pq!(z_timestamp_t))
         .add(pq!(zenoh_flat::ZenohId), pq!(z_zenoh_id_t))
         .add(pq!(zenoh_flat::Encoding), pq!(z_encoding_t))
-        .generate()
-        .expect("probe ZBytes size/alignment for z_zbytes_t");
+        .generate(&opaque_file)
+        .expect("probe opaque type sizes and alignments");
+    let opaque = std::fs::read_to_string(&opaque_file).expect("read generated opaque types");
     let body = std::fs::read_to_string(&bindings_file).expect("read generated bindings");
     std::fs::write(&bindings_file, format!("{opaque}\n{body}")).expect("inject opaque type");
 

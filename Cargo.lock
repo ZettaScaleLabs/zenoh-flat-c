@@ -938,6 +938,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "get-cargo-lock"
+version = "0.1.0"
+
+[[package]]
 name = "getrandom"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1784,6 +1788,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "opaque-types"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f155218a1c1a0bae2c68fcce76d318b1c3d24337a342e4876bcc2f36a256caeb"
+dependencies = [
+ "anyhow",
+ "get-cargo-lock",
+ "object",
+ "quote",
+ "syn 2.0.117",
+ "toml",
+]
+
+[[package]]
 name = "openssl-probe"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2044,7 +2062,7 @@ dependencies = [
 
 [[package]]
 name = "prebindgen"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "if_rust_version",
  "itertools",
@@ -2062,20 +2080,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "prebindgen-opaque-types"
-version = "0.4.1"
-dependencies = [
- "anyhow",
- "object",
- "prebindgen-project-root",
- "quote",
- "syn 2.0.117",
- "toml",
-]
-
-[[package]]
 name = "prebindgen-proc-macro"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "prebindgen",
  "proc-macro2",
@@ -2084,14 +2090,6 @@ dependencies = [
  "serde",
  "serde_json",
  "syn 2.0.117",
-]
-
-[[package]]
-name = "prebindgen-project-root"
-version = "0.4.1"
-dependencies = [
- "project-root",
- "quote",
 ]
 
 [[package]]
@@ -2121,12 +2119,6 @@ checksum = "8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934"
 dependencies = [
  "unicode-ident",
 ]
-
-[[package]]
-name = "project-root"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8bccbff07d5ed689c4087d20d7307a52ab6141edeedf487c3876a55b86cf63df"
 
 [[package]]
 name = "prometheus-client"
@@ -4436,8 +4428,8 @@ version = "1.9.0"
 dependencies = [
  "cbindgen",
  "konst 0.3.17",
+ "opaque-types",
  "prebindgen",
- "prebindgen-opaque-types",
  "syn 2.0.117",
  "zenoh-flat",
 ]
